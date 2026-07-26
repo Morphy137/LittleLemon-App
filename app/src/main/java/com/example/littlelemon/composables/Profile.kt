@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -74,10 +75,18 @@ fun Profile(navController: NavHostController, modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
+            Text(
+                text = "Profile information:",
+                color = Color(0xFF1C1B1F),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
             Text("First name: $firstName", color = Color(0xFF1C1B1F))
             Text("Last name: $lastName", color = Color(0xFF1C1B1F))
             Text("Email: $email", color = Color(0xFF1C1B1F))
         }
+
+        Spacer(modifier = Modifier.weight(1f))
 
         Button(
             onClick = {
@@ -93,7 +102,7 @@ fun Profile(navController: NavHostController, modifier: Modifier = Modifier) {
             ),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Logout", fontWeight = FontWeight.Bold)
+            Text("Log out", fontWeight = FontWeight.Bold)
         }
     }
 }

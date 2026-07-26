@@ -3,6 +3,7 @@ package com.example.littlelemon.composables
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,9 +11,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,15 +42,34 @@ fun Home(navController: NavHostController, modifier: Modifier = Modifier) {
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(24.dp)
     ) {
-        Image(
-            painter = painterResource(R.drawable.logo),
-            contentDescription = "Little Lemon logo",
-            contentScale = ContentScale.Fit,
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(72.dp)
-                .padding(horizontal = 32.dp)
-        )
+        ) {
+            Image(
+                painter = painterResource(R.drawable.logo),
+                contentDescription = "Little Lemon logo",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .fillMaxWidth(0.65f)
+                    .height(56.dp)
+            )
+
+            IconButton(
+                onClick = { navController.navigate(ProfileDestination.route) },
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .size(48.dp)
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.profile),
+                    contentDescription = "Open profile",
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+        }
 
         Text(
             text = "Home",
@@ -64,16 +84,6 @@ fun Home(navController: NavHostController, modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.bodyLarge
         )
 
-        Button(
-            onClick = { navController.navigate(ProfileDestination.route) },
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFF495E57),
-                contentColor = Color.White
-            ),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("View profile")
-        }
     }
 }
 
