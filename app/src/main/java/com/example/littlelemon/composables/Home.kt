@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -16,17 +17,24 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,6 +67,16 @@ fun Home(navController: NavHostController, modifier: Modifier = Modifier) {
     val menuItems by remember(context) {
         MenuDatabase.getInstance(context).menuItemDao().observeAll()
     }.observeAsState(emptyList())
+    var searchPhrase by remember { mutableStateOf("") }
+    var selectedCategory by remember { mutableStateOf<String?>(null) }
+    val categories = menuItems.map { it.category }.distinct()
+    val filteredMenuItems = menuItems.filter { menuItem ->
+        val matchesSearch = searchPhrase.isBlank() ||
+            menuItem.title.contains(searchPhrase.trim(), ignoreCase = true)
+        val matchesCategory = selectedCategory == null ||
+            menuItem.category.equals(selectedCategory, ignoreCase = true)
+        matchesSearch && matchesCategory
+    }
 
     Column(
         modifier = modifier
@@ -71,7 +89,10 @@ fun Home(navController: NavHostController, modifier: Modifier = Modifier) {
             onProfileClick = { navController.navigate(ProfileDestination.route) },
             modifier = Modifier.padding(horizontal = 24.dp)
         )
-        HeroSection()
+        HeroSection(
+            searchPhrase = searchPhrase,
+            onSearchPhraseChange = { searchPhrase = it }
+        )
         Text(
             text = "Order for delivery!",
             color = HomeText,
@@ -87,10 +108,24 @@ fun Home(navController: NavHostController, modifier: Modifier = Modifier) {
                     .padding(32.dp)
             )
         } else {
-            MenuItems(
-                menuItems = menuItems,
-                modifier = Modifier.padding(horizontal = 24.dp)
+            MenuBreakdown(
+                categories = categories,
+                selectedCategory = selectedCategory,
+                onCategorySelected = { selectedCategory = it }
             )
+            if (filteredMenuItems.isEmpty()) {
+                Text(
+                    text = "No menu items found.",
+                    color = HomeText,
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.padding(24.dp)
+                )
+            } else {
+                MenuItems(
+                    menuItems = filteredMenuItems,
+                    modifier = Modifier.padding(horizontal = 24.dp)
+                )
+            }
         }
     }
 }
@@ -131,7 +166,10 @@ private fun HomeHeader(onProfileClick: () -> Unit, modifier: Modifier = Modifier
 }
 
 @Composable
-private fun HeroSection() {
+private fun HeroSection(
+    searchPhrase: String,
+    onSearchPhraseChange: (String) -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -169,6 +207,58 @@ private fun HeroSection() {
                     .size(width = 120.dp, height = 132.dp)
                     .clip(RoundedCornerShape(12.dp))
             )
+        }
+        Spacer(modifier = Modifier.height(20.dp))
+        TextField(
+            value = searchPhrase,
+            onValueChange = onSearchPhraseChange,
+            placeholder = { Text("Enter search phrase") },
+            singleLine = true,
+            shape = RoundedCornerShape(12.dp),
+            colors = TextFieldDefaults.colors(
+                focusedTextColor = HomeText,
+                unfocusedTextColor = HomeText,
+                focusedContainerColor = Color.White,
+                unfocusedContainerColor = Color.White,
+                focusedPlaceholderColor = Color(0xFF6B6B6B),
+                unfocusedPlaceholderColor = Color(0xFF6B6B6B),
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent
+            ),
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+@Composable
+private fun MenuBreakdown(
+    categories: List<String>,
+    selectedCategory: String?,
+    onCategorySelected: (String?) -> Unit
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 12.dp)
+    ) {
+        (listOf<String?>(null) + categories).forEach { category ->
+            val selected = category == selectedCategory
+            Button(
+                onClick = { onCategorySelected(category) },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (selected) LittleLemonGreen else Color(0xFFEDEFEE),
+                    contentColor = if (selected) Color.White else LittleLemonGreen
+                ),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                shape = RoundedCornerShape(18.dp)
+            ) {
+                Text(
+                    text = category?.replaceFirstChar { it.titlecase() } ?: "All",
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
         }
     }
 }
@@ -217,7 +307,11 @@ private fun MenuItem(menuItem: MenuItemRoom) {
         }
         Spacer(modifier = Modifier.width(16.dp))
         GlideImage(
-            model = menuItem.image,
+            model = when (menuItem.id) {
+                2 -> R.drawable.lemon_dessert
+                3 -> R.drawable.grilled_fish
+                else -> menuItem.image
+            },
             contentDescription = menuItem.title,
             contentScale = ContentScale.Crop,
             modifier = Modifier
